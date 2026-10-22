@@ -157,6 +157,61 @@ export function initDb(): Database.Database {
     console.warn('[DB V3] transport_assignments migration warning:', err);
   }
 
+  // Migration for pod_documents to support LOW_CONFIDENCE match_status
+  try {
+    const podSql = (instance.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='pod_documents'").get() as any)?.sql || '';
+    if (podSql.includes('CHECK') && !podSql.includes('LOW_CONFIDENCE')) {
+      console.log('[DB V3] Migrating pod_documents table to support LOW_CONFIDENCE match_status...');
+      instance.exec(`
+        PRAGMA foreign_keys = OFF;
+        CREATE TABLE pod_documents_new (
+          id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+          assignment_id          INTEGER UNIQUE NOT NULL REFERENCES transport_assignments(id),
+          pod_file_url           TEXT NOT NULL,
+          ocr_waybill_extracted  TEXT,
+          ocr_weight_extracted   REAL,
+          ocr_confidence_pct     REAL,
+          match_status           TEXT NOT NULL DEFAULT 'PENDING',
+          ocr_invoice_no         TEXT,
+          ocr_vendor_name        TEXT,
+          ocr_po_no              TEXT,
+          ocr_material           TEXT,
+          ocr_quantity           REAL,
+          ocr_total_amount       REAL,
+          ocr_tax_amount         REAL,
+          ocr_line_items_json    TEXT,
+          ocr_raw_text           TEXT,
+          file_hash              TEXT,
+          ocr_provider           TEXT,
+          ocr_processing_status  TEXT DEFAULT 'EXTRACTED',
+          scanned_pod_url        TEXT,
+          ocr_stamped_bool       INTEGER DEFAULT 0,
+          ocr_stamp_text         TEXT,
+          ocr_processed_at       TEXT
+        );
+        INSERT OR IGNORE INTO pod_documents_new (
+          id, assignment_id, pod_file_url, ocr_waybill_extracted, ocr_weight_extracted,
+          ocr_confidence_pct, match_status, ocr_invoice_no, ocr_vendor_name,
+          ocr_po_no, ocr_material, ocr_quantity, ocr_total_amount, ocr_tax_amount,
+          ocr_line_items_json, ocr_raw_text, file_hash, ocr_provider,
+          ocr_processing_status, scanned_pod_url, ocr_stamped_bool, ocr_stamp_text, ocr_processed_at
+        ) SELECT 
+          id, assignment_id, pod_file_url, ocr_waybill_extracted, ocr_weight_extracted,
+          ocr_confidence_pct, match_status, ocr_invoice_no, ocr_vendor_name,
+          ocr_po_no, ocr_material, ocr_quantity, ocr_total_amount, ocr_tax_amount,
+          ocr_line_items_json, ocr_raw_text, file_hash, ocr_provider,
+          ocr_processing_status, scanned_pod_url, ocr_stamped_bool, ocr_stamp_text, ocr_processed_at
+        FROM pod_documents;
+        DROP TABLE pod_documents;
+        ALTER TABLE pod_documents_new RENAME TO pod_documents;
+        PRAGMA foreign_keys = ON;
+      `);
+      console.log('[DB V3] pod_documents migrated successfully.');
+    }
+  } catch (err) {
+    console.warn('[DB V3] pod_documents migration check warning:', err);
+  }
+
   // Ensure job_config_pos junction table exists
   instance.exec(`
     CREATE TABLE IF NOT EXISTS job_config_pos (

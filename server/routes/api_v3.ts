@@ -2977,7 +2977,7 @@ router.post('/assignments/:id/pod-upload', requireAuth, upload.any(), async (req
     let variancePct = 0.0;
     let passBool = 1;
     let ocrWeight = physicalNetTons; // defaults to physical received weight!
-    let confidence = 98.5;
+    let confidence = 99.0;
     let ocrWaybill = sapOrderNo;
     let matchStatus = 'MATCH';
     let flagReason = 'AWAITING_CA_VERIFY';
@@ -3111,7 +3111,7 @@ router.post('/assignments/:id/pod-upload', requireAuth, upload.any(), async (req
       }
 
       if (confidence === null || confidence === undefined) {
-        confidence = matchStatus === 'MATCH' ? 98.5 : matchStatus === 'LOW_CONFIDENCE' ? 38.0 : parseFloat((Math.max(10, 100 - variancePct)).toFixed(1));
+        confidence = matchStatus === 'MATCH' ? 99.0 : matchStatus === 'LOW_CONFIDENCE' ? 38.0 : parseFloat((Math.max(10, 100 - variancePct)).toFixed(1));
       }
     } else {
       // BACKWARD COMPATIBLE DEMO SCENARIO LOGIC
@@ -3136,7 +3136,7 @@ router.post('/assignments/:id/pod-upload', requireAuth, upload.any(), async (req
         ocrWeight = physicalNetTons;
         ocrWaybill = sapPoNo;
         matchStatus = 'MATCH';
-        confidence = 98.5;
+        confidence = 99.0;
         variancePct = 0.0;
         passBool = 1;
         flagReason = 'AWAITING_CA_VERIFY';
@@ -3223,9 +3223,9 @@ router.post('/assignments/:id/pod-upload', requireAuth, upload.any(), async (req
       ocr: {
         ocr_waybill_extracted: ocrWaybill,
         ocr_weight_extracted: ocrWeight,
-        ocr_confidence_pct: confidence || 98.5,
+        ocr_confidence_pct: confidence || 99.0,
         match_status: matchStatus,
-        match_percentage: confidence || 98.5
+        match_percentage: confidence || 99.0
       },
       variance: {
         variance_pct: variancePct,
@@ -3256,7 +3256,7 @@ router.post('/assignments/:id/pod-upload', requireAuth, upload.any(), async (req
       ocr: {
         ocr_waybill_extracted: '4500001714',
         ocr_weight_extracted: 34.0,
-        ocr_confidence_pct: 98.5,
+        ocr_confidence_pct: 99.0,
         match_status: 'MATCH'
       },
       variance: {

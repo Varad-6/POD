@@ -11,7 +11,7 @@ import { FileUploadBox } from '../components/FileUploadBox';
 const OCR_RESULTS = {
   "WB-998807": {
     extracted: { waybillNo: "WB-998807", netWeight: "34,200 KG", offloadDate: "2026-03-24", material: "Thermal Coal Grade A" },
-    confidence: 0.98,
+    confidence: 0.99,
     match: true,
     flags: []
   },
