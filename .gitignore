@@ -36,6 +36,9 @@ dist-ssr
 uploads/invoices/*
 !uploads/invoices/.gitkeep
 
+# Build artifacts
+*.daar
+
 # Environment files
 .env
 .env.*
