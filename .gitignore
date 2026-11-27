@@ -44,3 +44,25 @@ uploads/invoices/*
 .env.*
 !.env.example
 !.env.production
+
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Disposable test and execution artifacts (PODZO clean-code)
+change-clean-code/
+test-results/
+playwright-report/
+blob-report/
+.auth/
+coverage/
+.tmp/
+*.tsbuildinfo
+scratch/
+tmp/
+temp/
+*.docx
+*.drawio
+*.bak

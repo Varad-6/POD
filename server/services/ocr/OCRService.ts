@@ -1,14 +1,16 @@
 /**
  * Centralized OCR Service Orchestrator
- * Active Provider: OpenAI API (Vision & Structured Document Understanding)
+ * Active Provider: Anthropic Claude Vision API (with automatic fallback to OpenAI Vision API)
  * Tesseract is deprecated and removed from active pipeline.
  */
 import { existsSync, statSync, readFileSync } from 'fs';
 import { createHash } from 'crypto';
 import { ExtractedInvoiceData } from './types.js';
+import { AnthropicProvider } from './AnthropicProvider.js';
 import { OpenAIProvider } from './OpenAIProvider.js';
 
 export class OCRService {
+  private static anthropicProvider = new AnthropicProvider();
   private static openAIProvider = new OpenAIProvider();
 
   /**
@@ -39,9 +41,9 @@ export class OCRService {
 
   /**
    * Main entry point to process any invoice file
-   * Active Path: OpenAI API
+   * Active Path: Anthropic Claude Vision API (fallback to OpenAI)
    */
-  static async processInvoice(filePath: string, mimeType: string, originalFileName?: string): Promise<ExtractedInvoiceData> {
+  static async processInvoice(filePath: string, mimeType: string, originalFileName?: string, contextOrderNo?: string): Promise<ExtractedInvoiceData> {
     const validation = this.validateFile(filePath, mimeType);
     if (!validation.valid) {
       const fileHash = existsSync(filePath) ? createHash('sha256').update(readFileSync(filePath)).digest('hex') : '';
@@ -58,7 +60,7 @@ export class OCRService {
         totalAmount: null,
         currency: 'ZAR',
         lineItems: [],
-        ocrProvider: 'OPENAI',
+        ocrProvider: 'ANTHROPIC',
         rawText: '',
         confidence: null as any,
         confidenceFields: {},
@@ -72,7 +74,23 @@ export class OCRService {
       };
     }
 
-    // Active Demo OCR Provider: OpenAI API (No Tesseract in active path)
-    return await this.openAIProvider.extract(filePath, mimeType, originalFileName);
+    // Check if Anthropic Claude is available
+    if (await this.anthropicProvider.isAvailable()) {
+      console.log('[OCRService] Processing invoice via Anthropic Claude Vision...');
+      const res = await this.anthropicProvider.extract(filePath, mimeType, originalFileName, contextOrderNo);
+      if (res.processingStatus !== 'FAILED') {
+        return res;
+      }
+      console.warn('[OCRService] Anthropic extraction failed or returned empty, attempting OpenAI fallback...');
+    }
+
+    // Fallback: OpenAI Provider
+    if (await this.openAIProvider.isAvailable()) {
+      console.log('[OCRService] Processing invoice via OpenAI Vision...');
+      return await this.openAIProvider.extract(filePath, mimeType, originalFileName, contextOrderNo);
+    }
+
+    // Default to Anthropic attempt
+    return await this.anthropicProvider.extract(filePath, mimeType, originalFileName, contextOrderNo);
   }
 }

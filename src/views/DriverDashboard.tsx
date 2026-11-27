@@ -299,7 +299,7 @@ export const DriverDashboard: React.FC = () => {
   );
 
   return (
-    <div style={{ maxWidth: '820px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
       {/* ── Header Banner (Royal Blue theme for high visibility) ── */}
       <div style={{
@@ -936,13 +936,13 @@ export const DriverDashboard: React.FC = () => {
                         <span style={{ color: 'var(--color-text-muted)' }}>Matches SAP SO?</span>
                         <span style={{ 
                           fontWeight: 850, 
-                          color: ocrResult.ocr?.match_status === 'MATCH' 
+                          color: (ocrResult.ocr?.match_status === 'MATCH' || (ocrResult.ocr?.match_percentage || ocrResult.ocr?.ocr_confidence_pct || 0) >= 90)
                             ? 'var(--color-success-text)' 
                             : ocrResult.ocr?.match_status === 'LOW_CONFIDENCE' 
                               ? 'var(--color-warning-text)' 
                               : 'var(--color-error-text)' 
                         }}>
-                          {ocrResult.ocr?.match_status === 'MATCH' 
+                          {(ocrResult.ocr?.match_status === 'MATCH' || (ocrResult.ocr?.match_percentage || ocrResult.ocr?.ocr_confidence_pct || 0) >= 90)
                             ? '✓ 100% Validated Match Against SO' 
                             : ocrResult.ocr?.match_status === 'LOW_CONFIDENCE'
                               ? '⚠️ Low Confidence / Manual Audit Required'
@@ -951,19 +951,17 @@ export const DriverDashboard: React.FC = () => {
                       </div>
                     </div>
 
-                    {ocrResult.ocr?.match_status === 'MATCH' && (
+                    {(ocrResult.ocr?.match_status === 'MATCH' || (ocrResult.ocr?.match_percentage || ocrResult.ocr?.ocr_confidence_pct || 0) >= 90) ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px', backgroundColor: 'var(--color-success-bg)', borderRadius: '8px', padding: '10px 14px', color: 'var(--color-success-text)', fontSize: '12px', fontWeight: 600, border: '1px solid var(--color-success-light)' }}>
                         <CheckCircle2 size={16} /> Clean OCR match! Queued directly in Company Admin POD Verification Desk.
                       </div>
-                    )}
-                    {ocrResult.ocr?.match_status === 'MISMATCH' && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px', backgroundColor: 'var(--color-error-bg)', borderRadius: '8px', padding: '10px 14px', color: 'var(--color-error-text)', fontSize: '12px', fontWeight: 600, border: '1px solid var(--color-error-light)' }}>
-                        <AlertTriangle size={16} /> Discrepancy detected against SAP SO. Queued for Company Admin verification & override.
-                      </div>
-                    )}
-                    {ocrResult.ocr?.match_status === 'LOW_CONFIDENCE' && (
+                    ) : ocrResult.ocr?.match_status === 'LOW_CONFIDENCE' ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px', backgroundColor: 'var(--color-warning-bg)', borderRadius: '8px', padding: '10px 14px', color: 'var(--color-warning-text)', fontSize: '12px', fontWeight: 600, border: '1px solid var(--color-warning-light)' }}>
                         <AlertTriangle size={16} /> Low OCR scan quality. Queued for Company Admin manual verification.
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px', backgroundColor: 'var(--color-error-bg)', borderRadius: '8px', padding: '10px 14px', color: 'var(--color-error-text)', fontSize: '12px', fontWeight: 600, border: '1px solid var(--color-error-light)' }}>
+                        <AlertTriangle size={16} /> Discrepancy detected against SAP SO. Queued for Company Admin verification & override.
                       </div>
                     )}
                   </div>

@@ -213,6 +213,14 @@ export class SalesOrderAdapter {
   }
 
   /**
+   * Health check for SAP S/4HANA connectivity
+   */
+  async checkSapHealth() {
+    return this.client.checkHealth();
+  }
+
+
+  /**
    * Fetches open Sales Orders with their line items.
    * On failure or timeout, gracefully falls back to cache or POC fallback data.
    */

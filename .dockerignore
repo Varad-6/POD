@@ -1,0 +1,18 @@
+node_modules
+dist
+change-clean-code
+test-results
+playwright-report
+.git
+.github
+.agents
+*.log
+*.tmp
+.env
+.env.*
+! .env.example
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+docs

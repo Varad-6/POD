@@ -71,6 +71,8 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(join(__dirname, '../uploads')));
 app.use('/uploads', express.static(join(__dirname, '../public/uploads')));
+app.use('/salesorderinvoice', express.static(join(__dirname, '../salesorderinvoice')));
+app.use('/slaesorderinvoice', express.static(join(__dirname, '../slaesorderinvoice')));
 
 // Request logger
 app.use((req, _res, next) => {

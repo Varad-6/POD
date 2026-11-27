@@ -182,7 +182,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ initialTab
 
     if (successDone) {
       return (
-        <Card style={{ maxWidth: '640px', margin: '60px auto', textAlign: 'center', padding: '40px', backgroundColor: 'var(--color-success-bg)', border: '1.5px solid var(--color-success-light)' }}>
+        <Card style={{ width: '100%', margin: '40px 0', textAlign: 'center', padding: '40px', backgroundColor: 'var(--color-success-bg)', border: '1.5px solid var(--color-success-light)' }}>
           <CheckCircle2 size={56} color="var(--color-success)" style={{ margin: '0 auto 16px' }} />
           <h2 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-success-text)', margin: '0 0 8px' }}>Truck Unloaded Successfully!</h2>
           <p style={{ fontSize: '14.5px', color: 'var(--color-success-text)', margin: '0 0 8px', fontWeight: 600 }}>
@@ -203,7 +203,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ initialTab
     }
 
     return (
-      <div style={{ maxWidth: '720px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
         {/* Back */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -793,7 +793,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ initialTab
           {payType === 'PARTIAL' && (
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: '6px' }}>
-                Installment Amount (ZAR)
+                Installment Amount (INR)
               </label>
               <input
                 type="number"
@@ -827,7 +827,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ initialTab
               onClick={handlePaySubmit}
               disabled={isSubmitting || (payType === 'PARTIAL' && (!payAmount || Number(payAmount) <= 0))}
             >
-              {isSubmitting ? 'Processing Payment...' : `Confirm & Pay ZAR ${payType === 'FULL' ? (selectedPayInvoice?.balance ?? 0).toLocaleString() : Number(payAmount || 0).toLocaleString()}`}
+              {isSubmitting ? 'Processing Payment...' : `Confirm & Pay INR ${payType === 'FULL' ? (selectedPayInvoice?.balance ?? 0).toLocaleString() : Number(payAmount || 0).toLocaleString()}`}
             </Button>
           </div>
         </div>

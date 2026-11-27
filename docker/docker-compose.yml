@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  podzo-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: podzo-production-app
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - SAP_HOST=${SAP_HOST:-http://192.168.1.55:8000}
+      - SAP_CLIENT=${SAP_CLIENT:-200}
+      - SAP_USER=${SAP_USER:-INT_VARAD}
+      - SAP_PASSWORD=${SAP_PASSWORD:-Password@123}
+      - SAP_DESTINATION=${SAP_DESTINATION:-S4H_ONPREM}
+      - JWT_SECRET=${JWT_SECRET:-podzo_enterprise_jwt_secret_2026}
+    volumes:
+      - podzo-uploads:/app/uploads
+      - podzo-db:/app/server/db
+
+volumes:
+  podzo-uploads:
+    driver: local
+  podzo-db:
+    driver: local

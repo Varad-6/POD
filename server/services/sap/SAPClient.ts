@@ -25,13 +25,39 @@ export class SAPClient {
       client: process.env.SAP_CLIENT || process.env.VITE_SAP_S21_CLIENT || '200',
       username: process.env.SAP_USER || process.env.VITE_SAP_S21_USERNAME || 'INT_VARAD',
       password: process.env.SAP_PASSWORD || process.env.VITE_SAP_S21_PASSWORD || 'Password@123',
-      destinationName: process.env.SAP_DESTINATION || 'SAP_S4H_PROD',
+      destinationName: process.env.SAP_DESTINATION || 'S4H_ONPREM',
     };
   }
 
   public isConfigured(): boolean {
     const cfg = this.loadConfig();
     return Boolean(cfg.baseUrl && cfg.baseUrl.startsWith('http'));
+  }
+
+  /**
+   * Pings the SAP system and returns real-time connection telemetry.
+   */
+  async checkHealth(): Promise<{ status: 'CONNECTED' | 'DISCONNECTED'; host: string; destination: string; client: string; responseTimeMs: number; error?: string }> {
+    const start = Date.now();
+    try {
+      await this.get('/sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder', { '$top': '1' });
+      return {
+        status: 'CONNECTED',
+        host: this.config.baseUrl,
+        destination: this.config.destinationName || 'S4H_ONPREM',
+        client: this.config.client,
+        responseTimeMs: Date.now() - start,
+      };
+    } catch (err: any) {
+      return {
+        status: 'DISCONNECTED',
+        host: this.config.baseUrl,
+        destination: this.config.destinationName || 'S4H_ONPREM',
+        client: this.config.client,
+        responseTimeMs: Date.now() - start,
+        error: err.message,
+      };
+    }
   }
 
   /**
@@ -65,7 +91,7 @@ export class SAPClient {
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout per plan
+    const timeout = setTimeout(() => controller.abort(), 15000); // 15s timeout for SAP OData joins
 
     try {
       const res = await fetch(url, {

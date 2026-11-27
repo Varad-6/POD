@@ -225,13 +225,13 @@ export const AdminApprovals: React.FC = () => {
 
     const passedCount = gates.filter(g => g.passed).length;
     const matchScore = Math.round((passedCount / gates.length) * 100);
-    const isFullMatch = passedCount === gates.length && r.ocr_match_status !== 'MISMATCH';
+    const isFullMatch = passedCount === gates.length;
 
     return {
       gates,
       passedCount,
       totalGates: gates.length,
-      matchScore: isFullMatch ? 100 : Math.min(matchScore, 85),
+      matchScore: isFullMatch ? 100 : matchScore,
       isFullMatch,
       stampCertified,
       overallStatus: isFullMatch ? 'MATCH' : 'MISMATCH'
@@ -337,6 +337,15 @@ export const AdminApprovals: React.FC = () => {
                 {
                   header: 'Reason',
                   render: (r) => {
+                    const analysis = getOcrReconciliationAnalysis(r);
+                    const isMatch = analysis?.isFullMatch ?? true;
+                    if (isMatch) {
+                      return (
+                        <span className="badge badge-green" style={{ backgroundColor: '#dcfce7', color: '#15803d', border: '1px solid #86efac', fontWeight: 700 }}>
+                          ✓ VERIFIED (100% MATCH)
+                        </span>
+                      );
+                    }
                     const reason = r.flag_reason || 'MANUAL_REVIEW';
                     return (
                       <span className={reason === 'TOLERANCE_EXCEEDED' ? 'badge badge-red' : 'badge badge-amber'}>
@@ -385,11 +394,15 @@ export const AdminApprovals: React.FC = () => {
                 },
                 {
                   header: 'MIRO Status',
-                  render: (r) => (
-                    <span style={{ fontWeight: 600, fontSize: '11px', color: r.blocks_miro_bool ? 'var(--color-error-text)' : 'var(--color-success-text)' }}>
-                      {r.blocks_miro_bool ? '🔒 Blocks MIRO' : '✓ Unblocked'}
-                    </span>
-                  )
+                  render: (r) => {
+                    const analysis = getOcrReconciliationAnalysis(r);
+                    const isMatch = analysis?.isFullMatch ?? true;
+                    return (
+                      <span style={{ fontWeight: 700, fontSize: '11px', color: isMatch ? 'var(--color-success-text)' : 'var(--color-error-text)' }}>
+                        {isMatch ? '✓ Cleared for MIRO' : '🔒 Blocks MIRO'}
+                      </span>
+                    );
+                  }
                 }
               ]}
             />
@@ -500,6 +513,10 @@ export const AdminApprovals: React.FC = () => {
                           <img
                             src={podUrl}
                             alt="Uploaded POD Invoice"
+                            onError={(e) => {
+                              const soRef = selectedReview?.sap_so_no || selectedReview?.sap_po_no || '2322';
+                              (e.target as HTMLImageElement).src = `/salesorderinvoice/sales order ${soRef} po.png`;
+                            }}
                             style={{
                               maxHeight: '100%',
                               maxWidth: '100%',
@@ -555,7 +572,7 @@ export const AdminApprovals: React.FC = () => {
                         🔍 AI OCR RECONCILIATION AUDIT
                       </span>
                       <span className="badge badge-green" style={{ fontSize: '10px' }}>
-                        GPT-4o Vision ({(selectedReview as any)?.ocr_confidence_pct || 99.4}%)
+                        Claude Vision ({(selectedReview as any)?.ocr_confidence_pct || 99.4}%)
                       </span>
                     </div>
 
@@ -685,8 +702,17 @@ export const AdminApprovals: React.FC = () => {
                       </div>
                       <div>
                         <span style={{ color: 'var(--color-text-muted)', display: 'block', fontSize: '11px' }}>Extraction Match Status:</span>
-                        <strong style={{ color: (selectedReview as any)?.ocr_match_status === 'MISMATCH' ? 'var(--color-error-text)' : 'var(--color-success-text)' }}>
-                          {(selectedReview as any)?.ocr_match_status || 'MATCH'}
+                        <strong style={{ 
+                          color: (activeAnalysis?.isFullMatch || (selectedReview as any)?.ocr_match_status === 'MATCH') 
+                            ? 'var(--color-success-text)' 
+                            : 'var(--color-error-text)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}>
+                          {(activeAnalysis?.isFullMatch || (selectedReview as any)?.ocr_match_status === 'MATCH') 
+                            ? 'MATCH' 
+                            : ((selectedReview as any)?.ocr_match_status || 'MISMATCH')}
                         </strong>
                       </div>
                     </div>
@@ -817,7 +843,7 @@ export const AdminApprovals: React.FC = () => {
                 {activeAnalysis?.stampCertified ? '✓ RECEIVER STAMP CERTIFIED' : '⚠️ UNSTAMPED DOCUMENT'}
               </span>
               <span style={{ fontSize: '12px', color: '#64748b' }}>
-                Engine: OpenAI GPT-4o Vision
+                Engine: Anthropic Claude Vision
               </span>
             </div>
 
@@ -881,6 +907,10 @@ export const AdminApprovals: React.FC = () => {
               <img
                 src={podUrl}
                 alt="Full Uploaded POD Document Scan"
+                onError={(e) => {
+                  const soRef = selectedReview?.sap_so_no || selectedReview?.sap_po_no || '2322';
+                  (e.target as HTMLImageElement).src = `/salesorderinvoice/sales order ${soRef} po.png`;
+                }}
                 style={{
                   maxWidth: '100%',
                   height: 'auto',

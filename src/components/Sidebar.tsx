@@ -331,7 +331,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false, onToggle, m
 
           {/* Telemetry Status Card */}
           <div
-            title={isEffectiveCollapsed ? "SAP S21 Adapter Online" : undefined}
+            title={isEffectiveCollapsed ? "SAP S4HANA Online" : undefined}
             style={{
               padding: isEffectiveCollapsed ? '10px 0' : '10px 14px',
               borderRadius: 'var(--radius-md)',
@@ -354,7 +354,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false, onToggle, m
                   backgroundColor: 'var(--color-success)'
                 }} 
               />
-              {!isEffectiveCollapsed && <span>SAP S21 Adapter</span>}
+              {!isEffectiveCollapsed && <span>SAP S4HANA</span>}
             </span>
             {!isEffectiveCollapsed && <span style={{ fontWeight: 800, color: 'var(--color-success-text)', fontSize: '11px', letterSpacing: '0.04em' }}>ONLINE</span>}
           </div>

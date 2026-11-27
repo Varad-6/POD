@@ -38,6 +38,29 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
   const [showMobileDrawer, setShowMobileDrawer] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
 
+  // SAP S/4HANA & Cloud Connector telemetry state
+  const [sapHealth, setSapHealth] = useState<{ status: string; destination: string; responseTimeMs: number; host: string } | null>(null);
+
+  const fetchSapHealth = async () => {
+    try {
+      const res = await fetch('/api/v3/sap/health');
+      if (res.ok) {
+        const data = await res.json();
+        setSapHealth(data);
+      } else {
+        setSapHealth({ status: 'DISCONNECTED', destination: 'S4H_ONPREM', responseTimeMs: 0, host: '' });
+      }
+    } catch {
+      setSapHealth({ status: 'DISCONNECTED', destination: 'S4H_ONPREM', responseTimeMs: 0, host: '' });
+    }
+  };
+
+  useEffect(() => {
+    fetchSapHealth();
+    const interval = setInterval(fetchSapHealth, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
   const notifContainerRef = useRef<HTMLDivElement>(null);
   const notifButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -95,11 +118,24 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
 
       const summaryText = `✓ SYSTEM-WIDE DEMO RESET COMPLETE!\n\n• S21 Contracts Preserved: ${preservedContracts}\n• S21 Sales Orders Preserved: ${preservedSOs}\n\nThe system has returned to initial clean state.`;
 
+      const roleDefault = currentUser.role === 'TA' ? '/transporter/dashboard' :
+                          currentUser.role === 'SR' ? '/supervisor/dashboard' :
+                          currentUser.role === 'SA' ? '/staging/dashboard' :
+                          currentUser.role === 'CR' ? '/customer/dashboard' :
+                          currentUser.role === 'DR' ? '/driver/dashboard' :
+                          '/admin/dashboard';
+
       alert(summaryText);
-      window.location.href = '/admin/dashboard';
+      navigate(roleDefault, { replace: true });
     } catch (err: any) {
       alert('Reset completed: ' + (err.message || 'Environment cleared'));
-      window.location.href = '/admin/dashboard';
+      const roleDefault = currentUser.role === 'TA' ? '/transporter/dashboard' :
+                          currentUser.role === 'SR' ? '/supervisor/dashboard' :
+                          currentUser.role === 'SA' ? '/staging/dashboard' :
+                          currentUser.role === 'CR' ? '/customer/dashboard' :
+                          currentUser.role === 'DR' ? '/driver/dashboard' :
+                          '/admin/dashboard';
+      navigate(roleDefault, { replace: true });
     } finally {
       setIsResetting(false);
     }
@@ -206,6 +242,38 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
         {/* Right-Hand Controls: Notification Bell + User Controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           
+          {/* SAP S/4HANA & Cloud Connector Status Badge */}
+          <div
+            onClick={fetchSapHealth}
+            title={sapHealth?.status === 'CONNECTED' 
+              ? `SAP S/4HANA Live Connection Active\nDestination: ${sapHealth.destination}\nHost: ${sapHealth.host}\nRound-trip latency: ${sapHealth.responseTimeMs}ms\nClick to re-ping`
+              : 'SAP S/4HANA Disconnected. Click to retry probe.'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '12px',
+              fontSize: '11px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              backgroundColor: sapHealth?.status === 'CONNECTED' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+              color: sapHealth?.status === 'CONNECTED' ? '#059669' : '#DC2626',
+              border: `1px solid ${sapHealth?.status === 'CONNECTED' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+              userSelect: 'none',
+              marginRight: '4px'
+            }}
+          >
+            <span style={{
+              width: '7px',
+              height: '7px',
+              borderRadius: '50%',
+              backgroundColor: sapHealth?.status === 'CONNECTED' ? '#10B981' : '#EF4444',
+              boxShadow: sapHealth?.status === 'CONNECTED' ? '0 0 6px #10B981' : 'none'
+            }} />
+            <span>{sapHealth?.status === 'CONNECTED' ? `SAP Live • ${sapHealth.destination} (${sapHealth.responseTimeMs}ms)` : 'SAP Offline'}</span>
+          </div>
+
           {/* Functional Notification Bell (Accessible on Desktop & Mobile) */}
           <div ref={notifContainerRef} style={{ position: 'relative' }}>
             <button
@@ -406,7 +474,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
             {/* Help Documentation */}
             <button
               type="button"
-              onClick={() => alert('PODZO Transporter Portal (SAP S21 Integrated)\nNeed help? Contact Ikwezi Logistics Support.')}
+              onClick={() => alert('PODZO Transporter Portal (SAP S/4HANA Integrated)\nNeed help? Contact Ikwezi Logistics Support.')}
               style={{
                 background: 'none',
                 border: 'none',

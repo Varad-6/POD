@@ -339,7 +339,7 @@ export const SupervisorDashboard: React.FC = () => {
     const netPayloadKg = (a.mine_gross_kg && a.mine_tare_kg) ? (a.mine_gross_kg - a.mine_tare_kg) : 0;
 
     return (
-      <div style={{ maxWidth: '780px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
         {/* Back + PO Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

@@ -5,16 +5,20 @@ applications:
     path: .
     memory: 512M
     disk_quota: 1024M
-    random-route: true
+    routes:
+      - route: podzone-srv-sleepy-baboon-kp.cfapps.eu30.hana.ondemand.com
     command: npm run server
     env:
       NODE_ENV: production
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
 
   # ── 2. Frontend Work Zone Portal App ────────────────────────────────
   - name: podzone
     path: ./dist
     memory: 256M
     disk_quota: 512M
-    random-route: true
+    routes:
+      - route: podzone-forgiving-cheetah-ja.cfapps.eu30.hana.ondemand.com
     buildpacks:
       - staticfile_buildpack
