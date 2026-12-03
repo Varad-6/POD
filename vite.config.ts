@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    watch: {
+      ignored: ['**/uploads/**', '**/change-clean-code/**', '**/auth_info_baileys/**']
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:3001',

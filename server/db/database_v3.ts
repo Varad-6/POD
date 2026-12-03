@@ -48,6 +48,8 @@ export function initDb(): Database.Database {
   };
 
   addColumnIfNotExists('transport_assignments', 'queue_entry_time', 'TEXT');
+  addColumnIfNotExists('transport_assignments', 'gate_otp_verified_at', 'TEXT');
+  addColumnIfNotExists('transport_assignments', 'pod_source', 'TEXT');
   addColumnIfNotExists('transport_assignments', 'actual_arrival_time', 'TEXT');
   addColumnIfNotExists('transport_assignments', 'loading_status', "TEXT DEFAULT 'PENDING'");
   addColumnIfNotExists('transport_assignments', 'journey_authorized', 'INTEGER DEFAULT 0');

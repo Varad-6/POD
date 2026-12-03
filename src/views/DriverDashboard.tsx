@@ -13,6 +13,7 @@ import {
   FileText, RefreshCw, AlertCircle
 } from 'lucide-react';
 import { formatCurrency } from '../utils/format';
+import { DriverWhatsAppPhoneView } from '../components/DriverWhatsAppPhoneView';
 
 // ─── Step indicator ───────────────────────────────────────────────────────────
 const JourneyStep: React.FC<{ num: number; label: string; done: boolean; active: boolean }> = ({ num, label, done, active }) => (
@@ -109,6 +110,7 @@ export const DriverDashboard: React.FC = () => {
   const [selectedPodFile, setSelectedPodFile] = useState('/uploads/invoices/invoice_001_full_match.png');
   const [ocrResult, setOcrResult] = useState<any>(null);
   const [mockScenario, setMockScenario] = useState<'MATCH' | 'MISMATCH' | 'BLURRY'>('MATCH');
+  const [viewMode, setViewMode] = useState<'PHONE_WHATSAPP' | 'DESKTOP_DETAILS'>('PHONE_WHATSAPP');
 
   const loadAssignments = async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -301,12 +303,78 @@ export const DriverDashboard: React.FC = () => {
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
-      {/* ── Header Banner (Royal Blue theme for high visibility) ── */}
+      {/* ── View Switcher: WhatsApp Mobile Phone vs Desktop Dashboard ── */}
       <div style={{
-        background: 'linear-gradient(135deg, var(--color-brand-blue-600) 0%, var(--color-brand-blue-700) 100%)',
-        borderRadius: '16px', padding: '24px 28px', color: '#fff',
-        boxShadow: 'var(--shadow-card)'
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '8px',
+        backgroundColor: '#F1F5F9',
+        padding: '6px',
+        borderRadius: '14px',
+        width: 'fit-content',
+        margin: '0 auto'
       }}>
+        <button
+          onClick={() => setViewMode('PHONE_WHATSAPP')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            backgroundColor: viewMode === 'PHONE_WHATSAPP' ? '#075E54' : 'transparent',
+            color: viewMode === 'PHONE_WHATSAPP' ? '#FFFFFF' : '#475569',
+            border: 'none',
+            borderRadius: '10px',
+            padding: '8px 18px',
+            fontSize: '13px',
+            fontWeight: 800,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            boxShadow: viewMode === 'PHONE_WHATSAPP' ? '0 2px 8px rgba(7, 94, 84, 0.25)' : 'none'
+          }}
+        >
+          📱 WhatsApp Mobile View (Phone Device)
+        </button>
+
+        <button
+          onClick={() => setViewMode('DESKTOP_DETAILS')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            backgroundColor: viewMode === 'DESKTOP_DETAILS' ? '#2563EB' : 'transparent',
+            color: viewMode === 'DESKTOP_DETAILS' ? '#FFFFFF' : '#475569',
+            border: 'none',
+            borderRadius: '10px',
+            padding: '8px 18px',
+            fontSize: '13px',
+            fontWeight: 800,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            boxShadow: viewMode === 'DESKTOP_DETAILS' ? '0 2px 8px rgba(37, 99, 235, 0.25)' : 'none'
+          }}
+        >
+          💻 Full Desktop Dashboard
+        </button>
+      </div>
+
+      {/* ── CONDITIONAL RENDERING BASED ON VIEW MODE ── */}
+      {viewMode === 'PHONE_WHATSAPP' ? (
+        <DriverWhatsAppPhoneView
+          driverPhone={(user as any)?.phone || '+91 7387387776'}
+          driverName={user?.displayName || 'Rajesh Kumar'}
+          salesOrderNo={(s as any)?.sap_so_no || s?.sap_po_no || '2473'}
+          onGateOtpVerified={() => loadAssignments(true)}
+          onPodUploaded={() => loadAssignments(true)}
+        />
+      ) : (
+        <>
+          {/* ── Header Banner (Royal Blue theme for high visibility) ── */}
+          <div style={{
+            background: 'linear-gradient(135deg, var(--color-brand-blue-600) 0%, var(--color-brand-blue-700) 100%)',
+            borderRadius: '16px', padding: '24px 28px', color: '#fff',
+            boxShadow: 'var(--shadow-card)'
+          }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <div style={{ backgroundColor: '#FFFFFF', padding: '6px 12px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', border: '1px solid var(--color-border)' }}>
             <PodzoLogo variant="compact" height={28} />
@@ -969,6 +1037,8 @@ export const DriverDashboard: React.FC = () => {
               )}
             </div>
           </ActionCard>
+        </>
+      )}
         </>
       )}
     </div>

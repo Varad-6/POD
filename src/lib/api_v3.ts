@@ -350,6 +350,8 @@ export interface TransportAssignmentV3 {
   deliveries_summary?: string;
   assigned_qty?: number;
   driver_name?: string;
+  driver_phone?: string;
+  pod_source?: string;
   vehicle_reg?: string;
   supervisor_stamped_count?: number;
   mine_tare_kg?: number;
@@ -384,6 +386,8 @@ export interface ReviewQueueItemV3 {
   po_item_no?: number;
   material?: string;
   driver_name?: string;
+  driver_phone?: string;
+  pod_source?: string;
   vehicle_reg?: string;
   scheduled_date?: string;
   transporter_name?: string;
@@ -574,6 +578,8 @@ export interface SoDistributionV3 {
   active_assignment_id?: number;
   assignment_status?: string;
   driver_name?: string;
+  driver_phone?: string;
+  pod_source?: string;
   vehicle_reg?: string;
   assignments?: TransportAssignmentSummaryV3[];
   assigned_trips_count?: number;
@@ -624,6 +630,8 @@ export interface InvoiceEventV3 {
   sap_so_no?: string;
   customer_name?: string;
   driver_name?: string;
+  driver_phone?: string;
+  pod_source?: string;
   vehicle_reg?: string;
   total_paid?: number;
   balance?: number;

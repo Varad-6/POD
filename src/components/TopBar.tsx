@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { LogOut, Bell, RotateCcw, AlertTriangle, Menu, Search, HelpCircle } from 'lucide-react';
+import { LogOut, Bell, RotateCcw, AlertTriangle, Menu, Search, HelpCircle, MessageSquare } from 'lucide-react';
 import { useAuthV3 } from '../contexts/AuthContextV3';
 import { useDemo } from '../context/DemoContext';
 import { useNavigate } from 'react-router-dom';
 import { searchApi, demoApi } from '../lib/api_v3';
 import { Modal } from './Modal';
 import { Button } from './Button';
+import { WhatsAppDrawer } from './WhatsAppDrawer';
 
 interface TopBarProps {
   title: string;
@@ -40,6 +41,22 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
 
   // SAP S/4HANA & Cloud Connector telemetry state
   const [sapHealth, setSapHealth] = useState<{ status: string; destination: string; responseTimeMs: number; host: string } | null>(null);
+  
+  // WhatsApp Gateway Telemetry state
+  const [waStatus, setWaStatus] = useState<{ status: string; connectedPhone: string | null }>({ status: 'WAITING_QR', connectedPhone: null });
+  const [showWhatsAppDrawer, setShowWhatsAppDrawer] = useState(false);
+
+  const fetchWaStatus = async () => {
+    try {
+      const res = await fetch('/api/v3/whatsapp/status');
+      if (res.ok) {
+        const data = await res.json();
+        setWaStatus({ status: data.status, connectedPhone: data.connectedPhone });
+      }
+    } catch {
+      // offline
+    }
+  };
 
   const fetchSapHealth = async () => {
     try {
@@ -57,7 +74,11 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
 
   useEffect(() => {
     fetchSapHealth();
-    const interval = setInterval(fetchSapHealth, 60000);
+    fetchWaStatus();
+    const interval = setInterval(() => {
+      fetchSapHealth();
+      fetchWaStatus();
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -261,7 +282,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
               color: sapHealth?.status === 'CONNECTED' ? '#059669' : '#DC2626',
               border: `1px solid ${sapHealth?.status === 'CONNECTED' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
               userSelect: 'none',
-              marginRight: '4px'
+              marginRight: '2px'
             }}
           >
             <span style={{
@@ -272,6 +293,42 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
               boxShadow: sapHealth?.status === 'CONNECTED' ? '0 0 6px #10B981' : 'none'
             }} />
             <span>{sapHealth?.status === 'CONNECTED' ? `SAP Live • ${sapHealth.destination} (${sapHealth.responseTimeMs}ms)` : 'SAP Offline'}</span>
+          </div>
+
+          {/* WhatsApp Driver Gateway Telemetry Pill */}
+          <div
+            onClick={() => setShowWhatsAppDrawer(true)}
+            title="Click to open WhatsApp Device Link & Demo Simulator Drawer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '12px',
+              fontSize: '11px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              backgroundColor: waStatus.status === 'CONNECTED' ? 'rgba(37, 211, 102, 0.12)' : 'rgba(245, 158, 11, 0.12)',
+              color: waStatus.status === 'CONNECTED' ? '#0D9488' : '#D97706',
+              border: `1px solid ${waStatus.status === 'CONNECTED' ? 'rgba(37, 211, 102, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
+              userSelect: 'none',
+              marginRight: '4px',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <MessageSquare size={13} color={waStatus.status === 'CONNECTED' ? '#10B981' : '#F59E0B'} />
+            <span style={{
+              width: '7px',
+              height: '7px',
+              borderRadius: '50%',
+              backgroundColor: waStatus.status === 'CONNECTED' ? '#10B981' : '#F59E0B',
+              boxShadow: waStatus.status === 'CONNECTED' ? '0 0 6px #10B981' : 'none'
+            }} />
+            <span>
+              {waStatus.status === 'CONNECTED' 
+                ? `WhatsApp: Linked (+${waStatus.connectedPhone || '919823011223'})` 
+                : 'WhatsApp: Pair Device'}
+            </span>
           </div>
 
           {/* Functional Notification Bell (Accessible on Desktop & Mobile) */}
@@ -751,6 +808,15 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onToggleSidebar, isSideba
           </div>
         </div>
       </Modal>
+
+      {/* WhatsApp Multi-Device & Demo Simulator Drawer */}
+      <WhatsAppDrawer
+        isOpen={showWhatsAppDrawer}
+        onClose={() => {
+          setShowWhatsAppDrawer(false);
+          fetchWaStatus();
+        }}
+      />
     </>
   );
 };

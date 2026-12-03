@@ -80,7 +80,7 @@ test.describe('PODZO Senior Architectural E2E Suite', () => {
     expect(sos.every((s: any) => s.portal_status === 'OPEN')).toBe(true);
   });
 
-  test('TC-04: Transporter POD Upload & Claude OCR Extraction Flow', async ({ page }) => {
+  test('TC-04: Transporter POD Upload & Claude OCR do Extraction Flow', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     
     // Clear & Login fresh as Transporter Admin

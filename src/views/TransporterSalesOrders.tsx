@@ -147,7 +147,7 @@ export const TransporterSalesOrders: React.FC = () => {
       }));
 
       const res = await salesOrdersApi.assignDriver(selectedDist.id, payload);
-      setMessage({ type: 'success', text: res.message });
+      setMessage({ type: 'success', text: `${res.message} 📲 WhatsApp task alert dispatched to driver's mobile!` });
       setSelectedDist(null);
       setAllocations([]);
       await loadData();

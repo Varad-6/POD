@@ -8,7 +8,7 @@
 INSERT OR IGNORE INTO users (id, username, password_hash, role, display_name, email, phone, entity_id) VALUES
   (1, 'ca_thandiwe',   '$2y$10$yFwzU1gXp5P3XFw49NqSGOu14lB2W.33VzS6sIe87747e90197V5.', 'CA', 'Thandiwe Nkosi',      'thandiwe@podzo.co.za',     '+27110001001', NULL),
   (2, 'ta_sipho',      '$2y$10$yFwzU1gXp5P3XFw49NqSGOu14lB2W.33VzS6sIe87747e90197V5.', 'TA', 'Sipho Dlamini (STS)', 'sipho@siphotransport.co.za','+27830001002', 1),
-  (3, 'dr_rajesh',     '$2y$10$yFwzU1gXp5P3XFw49NqSGOu14lB2W.33VzS6sIe87747e90197V5.', 'DR', 'Rajesh Kumar',       'rajesh@driver.in',         '+27720001003', 1),
+  (3, 'dr_rajesh',     '$2y$10$yFwzU1gXp5P3XFw49NqSGOu14lB2W.33VzS6sIe87747e90197V5.', 'DR', 'Rajesh Kumar',       'rajesh@driver.in',         '+917387387776', 1),
   (4, 'cr_mining',     '$2y$10$yFwzU1gXp5P3XFw49NqSGOu14lB2W.33VzS6sIe87747e90197V5.', 'CR', 'Yard Receiver',       'recv@podzo.co.za',         '+27110001004', 1),
   (5, 'sr_gate01',     '$2y$10$yFwzU1gXp5P3XFw49NqSGOu14lB2W.33VzS6sIe87747e90197V5.', 'SR', 'Jan Mokoena',         'jan@podzo.co.za',          '+27110001005', NULL),
   (6, 'dr_amit',       '$2y$10$yFwzU1gXp5P3XFw49NqSGOu14lB2W.33VzS6sIe87747e90197V5.', 'DR', 'Amit Sharma',        'amit@driver.in',           '+27720001008', 2),
@@ -32,7 +32,7 @@ INSERT OR IGNORE INTO transporters (id, name, gstin) VALUES
 
 -- DRIVERS
 INSERT OR IGNORE INTO drivers (id, transporter_id, name, license_no, license_expiry, prdp_expiry, phone) VALUES
-  (1, 1, 'Rajesh Kumar',    'DL-850912-GP', '2027-12-31', '2027-12-31', '+27720001003'),
+  (1, 1, 'Rajesh Kumar',    'DL-850912-GP', '2027-12-31', '2027-12-31', '+917387387776'),
   (2, 1, 'Amit Sharma',     'DL-760220-MP', '2027-08-30', '2027-08-30', '+27720001008'),
   (3, 2, 'Sunil Kumar',     'DL-780415-WC', '2028-06-15', '2028-06-15', '+27720001006'),
   (4, 1, 'Vikram Singh',    'DL-900311-LP', '2024-12-31', '2024-12-31', '+27720001007'), -- EXPIRED

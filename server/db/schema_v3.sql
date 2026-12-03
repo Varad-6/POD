@@ -482,3 +482,29 @@ CREATE INDEX IF NOT EXISTS idx_staging_checks_assignment ON staging_checks(assig
 CREATE INDEX IF NOT EXISTS idx_invoice_events_assignment ON invoice_events(assignment_id);
 CREATE INDEX IF NOT EXISTS idx_payment_events_invoice ON payment_events(invoice_id);
 
+
+
+-- ── 15. WHATSAPP DRIVER INTEGRATION & OTP HANDSHAKE ──────────
+CREATE TABLE IF NOT EXISTS driver_whatsapp_sessions (
+  id                  TEXT PRIMARY KEY,
+  driver_phone        TEXT NOT NULL,
+  driver_id           INTEGER REFERENCES drivers(id),
+  sales_order_no      TEXT NOT NULL,
+  otp_code            TEXT NOT NULL,
+  otp_generated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  otp_expires_at      TEXT NOT NULL,
+  otp_verified_at     TEXT,
+  is_verified         INTEGER DEFAULT 0,
+  session_status      TEXT DEFAULT 'ASSIGNED' -- ASSIGNED, OTP_SENT, GATE_VERIFIED, POD_UPLOADED
+);
+
+CREATE TABLE IF NOT EXISTS whatsapp_audit_logs (
+  id                  TEXT PRIMARY KEY,
+  phone               TEXT NOT NULL,
+  sales_order_no      TEXT,
+  direction           TEXT NOT NULL, -- 'OUTBOUND_TASK', 'INBOUND_LOGIN', 'OUTBOUND_OTP', 'INBOUND_POD'
+  message_type        TEXT NOT NULL, -- 'TEXT', 'IMAGE', 'LOCATION'
+  raw_payload         TEXT,
+  media_path          TEXT,
+  created_at          TEXT NOT NULL DEFAULT (datetime('now'))
+);

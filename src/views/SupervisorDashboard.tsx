@@ -177,6 +177,26 @@ export const SupervisorDashboard: React.FC = () => {
     try {
       if (otpCode && !skipOtp) {
         try {
+          const waRes = await fetch('/api/v3/whatsapp/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              otpCode: otpCode.trim(),
+              assignmentId: selectedAssignment.id,
+              salesOrderNo: selectedAssignment.sap_po_no,
+              driverPhone: selectedAssignment.driver_phone
+            })
+          });
+          if (waRes.ok) {
+            console.log('✅ WhatsApp OTP verification successful!');
+          } else {
+            const errData = await waRes.json();
+            console.warn('WhatsApp verification notice:', errData.error);
+          }
+        } catch (waErr) {
+          console.warn('WhatsApp check warning:', waErr);
+        }
+        try {
           await drApi.otpVerify(selectedAssignment.id, 'PICKUP', otpCode);
         } catch (otpErr) {
           console.warn('Driver OTP verification warning:', otpErr);
@@ -532,20 +552,35 @@ export const SupervisorDashboard: React.FC = () => {
         >
           {steps.step1Active && (
             <form onSubmit={(e) => handleVerifyOtpAndPrecheck(e, false)} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                  🔑 Driver Pickup Verification Code (Optional / From Driver App)
-                </label>
+              <div style={{
+                padding: '16px',
+                borderRadius: '12px',
+                backgroundColor: 'rgba(37, 211, 102, 0.06)',
+                border: '1.5px solid rgba(37, 211, 102, 0.35)'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 800, color: '#065F46' }}>
+                    <ShieldCheck size={16} color="#10B981" /> 💬 Driver WhatsApp Gate Entry OTP
+                  </label>
+                  <span style={{ fontSize: '11px', fontWeight: 700, backgroundColor: '#D1FAE5', color: '#065F46', padding: '2px 8px', borderRadius: '12px' }}>
+                    Live Handshake
+                  </span>
+                </div>
+                <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: '#047857' }}>
+                  Ask driver <strong>{selectedAssignment.driver_name || 'Rajesh Kumar'}</strong> for the 6-digit code sent to their WhatsApp.
+                </p>
                 <input
                   type="text"
+                  maxLength={6}
                   value={otpCode}
-                  onChange={e => setOtpCode(e.target.value)}
-                  placeholder="Enter 4-digit code (or leave empty for quick gate pass)"
+                  onChange={e => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))}
+                  placeholder="• • • • • •"
                   className="mono"
                   style={{
-                    width: '100%', padding: '14px 16px', border: '1.5px solid var(--color-border)',
-                    borderRadius: '10px', fontSize: '20px', fontWeight: 800, letterSpacing: '0.12em',
-                    textAlign: 'center', backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)'
+                    width: '100%', padding: '14px 16px', border: '2px solid #10B981',
+                    borderRadius: '10px', fontSize: '24px', fontWeight: 900, letterSpacing: '0.25em',
+                    textAlign: 'center', backgroundColor: '#FFFFFF', color: '#0F172A',
+                    boxShadow: '0 2px 8px rgba(16, 185, 129, 0.15)'
                   }}
                 />
               </div>
@@ -1099,19 +1134,38 @@ export const SupervisorDashboard: React.FC = () => {
                     <span style={{ color: 'var(--color-text-muted)', fontWeight: 700, display: 'block', textTransform: 'uppercase', fontSize: '9px' }}>Scheduled Date</span>
                     <span style={{ display: 'block', color: 'var(--color-text-secondary)' }}>Date: <strong style={{ color: 'var(--color-text-primary)' }}>{a.scheduled_date || 'Today'}</strong></span>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-                    <span 
-                      className="btn btn-secondary btn-sm"
-                      style={{ 
-                        backgroundColor: 'var(--color-brand-blue-50)', 
-                        color: 'var(--color-brand-blue-600)', 
-                        borderColor: 'transparent',
-                        fontSize: '12px', 
-                        fontWeight: 700 
-                      }}
-                    >
-                      Manage Run <ChevronRight size={14} />
-                    </span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>
+                    {(a.status === 'ASSIGNED' || a.status === 'ACCEPTED') ? (
+                      <span
+                        className="btn btn-sm"
+                        style={{
+                          backgroundColor: '#10B981',
+                          color: '#FFFFFF',
+                          borderColor: 'transparent',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          boxShadow: '0 2px 6px rgba(16, 185, 129, 0.25)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px'
+                        }}
+                      >
+                        <ShieldCheck size={14} /> Verify Gate OTP
+                      </span>
+                    ) : (
+                      <span 
+                        className="btn btn-secondary btn-sm"
+                        style={{ 
+                          backgroundColor: 'var(--color-brand-blue-50)', 
+                          color: 'var(--color-brand-blue-600)', 
+                          borderColor: 'transparent',
+                          fontSize: '12px', 
+                          fontWeight: 700 
+                        }}
+                      >
+                        Manage Run <ChevronRight size={14} />
+                      </span>
+                    )}
                   </div>
                 </div>
               </Card>

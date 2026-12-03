@@ -22,6 +22,7 @@ import dashboardRoutes   from './routes/dashboard.js';
 // V3 Routes
 import authRoutesV3      from './routes/auth_v3.js';
 import apiRoutesV3       from './routes/api_v3.js';
+import whatsappRoutes    from './routes/whatsapp.js';
 
 import { existsSync, readFileSync } from 'fs';
 
@@ -81,8 +82,9 @@ app.use((req, _res, next) => {
 });
 
 // ── V3 API Routes ─────────────────────────────────────────────
-app.use('/api/v3/auth', authRoutesV3);
-app.use('/api/v3',      apiRoutesV3);
+app.use('/api/v3/auth',     authRoutesV3);
+app.use('/api/v3/whatsapp', whatsappRoutes);
+app.use('/api/v3',          apiRoutesV3);
 
 // ── V2 API Routes (Compatibility) ─────────────────────────────
 app.use('/api/v2/auth',         authRoutes);

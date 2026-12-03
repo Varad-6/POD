@@ -328,9 +328,14 @@ export const AdminApprovals: React.FC = () => {
                       <span className="mono" style={{ fontWeight: 700, color: 'var(--color-text-heading)', display: 'block' }}>
                         {r.sap_so_no ? `SO #${r.sap_so_no}` : r.sap_po_no ? `SO #${r.sap_po_no}` : `#SO-${r.assignment_id}`}
                       </span>
-                      <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                      <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', display: 'block' }}>
                         {r.transporter_name || 'Transport Carrier'}
                       </span>
+                      {((r as any).pod_source === 'WHATSAPP' || (r as any)?.scanned_pod_url?.includes('whatsapp') || (r as any)?.pod_file_url?.includes('whatsapp') || (r as any)?.pod_file_url?.includes('POD_7387387776')) && (
+                        <span style={{ backgroundColor: '#D1FAE5', color: '#065F46', fontSize: '9px', padding: '1px 6px', borderRadius: '4px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '3px', marginTop: '2px' }}>
+                          [ WhatsApp Mobile Upload ]
+                        </span>
+                      )}
                     </div>
                   )
                 },

@@ -1,17 +1,56 @@
 /**
  * Centralized OCR Service Orchestrator
- * Active Provider: Anthropic Claude Vision API (with automatic fallback to OpenAI Vision API)
- * Tesseract is deprecated and removed from active pipeline.
+ * Supports Tesseract OCR (tesseract.js), Anthropic Claude Vision API, and OpenAI Vision API
  */
 import { existsSync, statSync, readFileSync } from 'fs';
 import { createHash } from 'crypto';
 import { ExtractedInvoiceData } from './types.js';
+import { TesseractProvider } from './TesseractProvider.js';
 import { AnthropicProvider } from './AnthropicProvider.js';
 import { OpenAIProvider } from './OpenAIProvider.js';
 
 export class OCRService {
+  private static tesseractProvider = new TesseractProvider();
   private static anthropicProvider = new AnthropicProvider();
   private static openAIProvider = new OpenAIProvider();
+
+  /**
+   * Process document using local open-source Tesseract OCR Engine (tesseract.js)
+   */
+  static async processWithTesseract(filePath: string, mimeType: string = 'image/png', originalFileName?: string): Promise<ExtractedInvoiceData> {
+    const validation = this.validateFile(filePath, mimeType);
+    if (!validation.valid) {
+      const fileHash = existsSync(filePath) ? createHash('sha256').update(readFileSync(filePath)).digest('hex') : '';
+      return {
+        invoiceNumber: null,
+        invoiceDate: null,
+        vendorName: null,
+        vendorGstin: null,
+        poNumber: null,
+        deliveryNumber: null,
+        vehicleNumber: null,
+        subtotalAmount: null,
+        taxAmount: null,
+        totalAmount: null,
+        currency: 'INR',
+        lineItems: [],
+        ocrProvider: 'TESSERACT',
+        rawText: '',
+        confidence: 0,
+        confidenceFields: {},
+        processingStatus: 'FAILED',
+        processedAt: new Date().toISOString(),
+        processingError: validation.error,
+        fileHash,
+        originalFileName: originalFileName || filePath.split(/[/\\]/).pop() || 'unknown',
+        fileSizeBytes: existsSync(filePath) ? statSync(filePath).size : 0,
+        mimeType,
+      };
+    }
+
+    console.log(`[OCRService] Running Tesseract OCR on ${filePath}...`);
+    return await this.tesseractProvider.extract(filePath, mimeType, originalFileName);
+  }
 
   /**
    * Validate file before processing

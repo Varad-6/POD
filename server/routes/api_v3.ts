@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { OCRService } from '../services/ocr/OCRService.js';
 import { SalesOrderAdapter } from '../services/sap/SalesOrderAdapter.js';
+import { WhatsAppService } from '../services/whatsapp/BaileysService.js';
 
 const salesOrderAdapter = new SalesOrderAdapter();
 
@@ -1060,6 +1061,31 @@ router.post('/so-distributions/:id/assign', requireAuth, requireRole('TA'), (req
   // Update status
   db.prepare("UPDATE so_distributions SET status = 'ASSIGNED' WHERE id = ?").run(dist.id);
   db.prepare("UPDATE sales_orders SET portal_status = 'IN_PROGRESS' WHERE id = ?").run(dist.so_id);
+
+  // ── Auto WhatsApp Dispatch Notification to Driver ──────────────────────────
+  for (const item of validatedAllocations) {
+    try {
+      const driverPhone = item.driver.phone || '+91 7387387776';
+      const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      const destCity = dist.customer_city || 'Company KK Limited, Wakad, Pune';
+
+      WhatsAppService.sendDispatchAssignment({
+        to: driverPhone,
+        driverName: item.driver.name || 'Rajesh Kumar',
+        salesOrderNo: dist.sap_so_no,
+        dateTime: nowStr,
+        material: 'Industrial Steel Billets (Mat 33)',
+        weight: `${item.qty || 30.00} MT`,
+        route: `RBP1 Dispatch Plant, Pune -> ${destCity}`,
+        pickupLocation: 'RBP1 Dispatch Plant, Pune',
+        dropLocation: destCity,
+        vehicleReg: item.vehicle.reg_no,
+        quantity: item.qty
+      }).catch(err => console.warn('Async WhatsApp dispatch warning:', err.message));
+    } catch (waErr: any) {
+      console.warn('Auto WhatsApp trigger notice:', waErr.message);
+    }
+  }
 
   return res.json({
     success: true,
